@@ -85,7 +85,7 @@ async function spotifyTokenRequest(body){
 async function handleSpotifyCallback(){
   const params=new URLSearchParams(location.search);
   const code=params.get("code"), state=params.get("state"), error=params.get("error");
-  if(!code && !error) return;
+  if(!code && !error) return false;
   const expectedState=localStorage.getItem(SPOTIFY_STATE_KEY);
   const verifier=localStorage.getItem(SPOTIFY_VERIFIER_KEY);
   history.replaceState({},document.title,location.pathname);
@@ -101,6 +101,7 @@ async function handleSpotifyCallback(){
   localStorage.removeItem(SPOTIFY_VERIFIER_KEY);
   localStorage.removeItem(SPOTIFY_STATE_KEY);
   saveSpotifyTokens(data);
+  return true;
 }
 async function getSpotifyToken(){
   if(spotifyAccessToken && Date.now()<spotifyTokenExpiresAt-60000) return spotifyAccessToken;
@@ -183,9 +184,14 @@ $("spotifyConnect").onclick=()=>spotifyConnect().catch(e=>alert(e.message));
 $("spotifyDisconnect").onclick=()=>{clearSpotifyTokens();alert("Spotify wurde von Soundcheck getrennt.")};
 $("spotify").onclick=()=>spotifyPlayCurrentTrack();
 (async()=>{
-  try{await handleSpotifyCallback();updateSpotifyStatus("Spotify erfolgreich verbunden.");}
-  catch(e){alert(e.message);updateSpotifyStatus();}
-  if(localStorage.getItem(SPOTIFY_TOKEN_KEY)) updateSpotifyStatus();
+  try{
+    const completed=await handleSpotifyCallback();
+    if(completed) updateSpotifyStatus("Spotify erfolgreich verbunden.");
+    else updateSpotifyStatus();
+  }catch(e){
+    alert(e.message);
+    updateSpotifyStatus();
+  }
 })();
 
 $('restart').onclick=()=>location.reload();
