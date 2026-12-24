@@ -1,0 +1,204 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Soundcheck – Musik ist die Lösung</title>
+<style>
+:root{--bg:#0b1020;--panel:#17223a;--panel2:#202e4d;--ink:#f7f8ff;--muted:#aeb8d0;--pink:#ff4d9d;--cyan:#4dd9e8;--gold:#ffd166;--line:#354361}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0%,#26345b 0,#0b1020 48%);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}header{padding:20px max(18px,calc((100vw - 1050px)/2));border-bottom:1px solid #ffffff18;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:950;letter-spacing:.02em;font-size:clamp(23px,4vw,32px)}.brand span{color:var(--pink)}.sub,small{color:var(--muted);font-size:13px}main{max-width:1050px;margin:auto;padding:24px 18px 55px}.screen{display:none}.screen.active{display:block}h1{font-size:clamp(27px,4vw,39px);line-height:1.12;margin:9px 0 12px}h2{font-size:22px;margin:0 0 12px}p{color:var(--muted)}.panel{background:linear-gradient(145deg,#192541,#121a2d);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 18px 50px #0003}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#0e1629;color:var(--ink);font:inherit}button,.btn{border:0;border-radius:12px;padding:12px 16px;background:var(--pink);color:#160b17;font-weight:850;font-size:15px;cursor:pointer;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;gap:8px}button.secondary,.btn.secondary{background:#293754;color:var(--ink);border:1px solid #455574}button.cyan{background:var(--cyan);color:#06181c}button.gold{background:var(--gold);color:#211800}button:disabled{opacity:.35;cursor:not-allowed}.big{font-size:20px;padding:15px 20px}.pill{display:inline-block;padding:5px 10px;border-radius:99px;background:#263451;color:#dce7ff;font-size:12px;font-weight:750}.topicgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:18px 0}.cardtopic{background:linear-gradient(135deg,#25365b,#19233d);border:1px solid #53688f;border-radius:15px;padding:16px;min-height:92px;text-align:left;color:white;display:flex;flex-direction:column;justify-content:space-between}.scoregrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.score{background:#0e172a;border:1px solid var(--line);border-radius:13px;padding:12px}.score strong{display:block;font-size:19px}.songtitle{font-size:clamp(23px,4vw,34px);font-weight:900;margin:6px 0}.hint{background:#202d49;border-left:4px solid var(--cyan);padding:13px 15px;border-radius:10px;margin:9px 0}.answer{background:#352d1d;border:1px solid #826b36;border-radius:12px;padding:14px;margin:12px 0;color:#fff1c4}.points{display:flex;gap:8px;flex-wrap:wrap}.point{min-width:42px;padding:10px 12px;border-radius:10px;background:#293754;border:1px solid #4b5c7b;text-align:center;font-weight:900}.point.used{opacity:.25;text-decoration:line-through}.notice{padding:12px 14px;background:#112c36;border:1px solid #246070;border-radius:12px;color:#c9f8ff}.spotify-status{font-size:13px;color:var(--muted)}footer{text-align:center;color:#8190ad;font-size:12px;margin-top:30px}@media(max-width:600px){header{align-items:flex-start;flex-direction:column}.panel{padding:16px}.actions button,.actions a{flex:1}}
+</style></head><body>
+<header><div><div class="brand">SOUND<span>CHECK</span> ♪</div><div class="sub">Musik ist die Lösung · unabhängiger Test-Prototyp</div></div><span class="pill">50 Songs · Deutsch</span></header>
+<main>
+<section id="setup" class="screen active"><div class="panel"><span class="pill">01 · Spiel einrichten</span><h1>Wer hört am besten hin?</h1><p>Lege 3 bis 16 Personen fest. Du kannst Teams bilden oder einzeln spielen. Die Themen werden verdeckt gezogen und erst nach dem Start des Songs aufgedeckt.</p>
+<div class="grid"><div><label>Spielmodus</label><select id="mode"><option value="teams">Teams</option><option value="solo">Jede Person einzeln</option></select></div><div><label>Personenzahl</label><select id="count"></select></div><div><label>Darf der DJ mitraten?</label><select id="djplay"><option value="no">Nein – wie im Original</option><option value="yes">Ja – Lösung bleibt verdeckt</option></select></div></div><div id="players" class="grid" style="margin-top:12px"></div><div class="panel" style="margin-top:18px;background:#101a30"><div class="row between"><div><b>Spotify-Verbindung</b><div id="spotifyStatus" class="sub">Noch nicht verbunden</div></div><button class="secondary" id="spotifyConnect">Mit Spotify verbinden</button></div><button class="secondary" id="spotifyDisconnect" style="margin-top:10px;display:none">Spotify trennen</button></div><div class="row" style="margin-top:20px"><button class="big" id="start">Spiel starten →</button></div></div>
+<div class="notice" style="margin-top:14px"><b>Spotify:</b> Verbinde dein Premium-Konto einmalig. Danach kann Soundcheck den jeweiligen Song direkt auf deinem aktiven Spotify-Gerät starten. Auf dem Smartphone muss Spotify geöffnet und als Wiedergabegerät verfügbar sein.</div></section>
+<section id="topics" class="screen"><div class="row between"><span class="pill">02 · Themenwahl</span><button class="secondary" id="restart">Neu starten</button></div><h1>Bereit für die Überraschung?</h1><p id="topicHelp">Das nächste Thema wird zufällig und verdeckt gezogen. Niemand sieht es vor dem Start des ersten Songs.</p><div id="overall" class="scoregrid"></div><div class="panel"><div class="row between"><b>Verdeckte Themenkarte</b><span class="pill">Noch geheim</span></div><div style="font-size:34px;letter-spacing:8px;text-align:center;padding:24px">？？？？？</div><div class="row"><button class="big" id="drawTopic">Verdecktes Thema ziehen &amp; Song starten →</button></div></div></section>
+<section id="round" class="screen"><div class="row between"><span class="pill">03 · Soundcheck</span><span class="pill" id="roundCounter"></span></div><div class="panel" style="margin-top:12px"><div class="row between"><span class="pill" id="topicLabel">Thema: noch geheim</span><span class="pill" id="djLabel"></span></div><div class="songtitle" id="songLabel"></div><div class="sub" id="artistLabel"></div><div class="row actions" style="margin:18px 0"><button id="spotify" class="btn" type="button">▶ Song auf Spotify starten</button><a id="spotifyFallback" class="btn secondary" target="_blank" rel="noopener" style="display:none">In Spotify suchen</a><button class="cyan" id="songStarted">▶ Song läuft – Thema aufdecken</button><button class="secondary" id="nextHint" disabled>Nächsten Hinweis</button></div><div id="hints"></div><div id="answerBox" class="answer" hidden><b>Richtige Antwort:</b> <span id="answerText"></span></div><div class="row actions" style="margin-top:14px"><button class="gold" id="reveal">Lösung aufdecken</button><button class="secondary" id="noAnswer">Niemand richtig</button></div></div>
+<div class="panel" style="margin-top:14px"><h2>Wer hat zuerst richtig geantwortet?</h2><p id="awardHelp"></p><div id="awardSelect" class="grid"></div><div class="row" style="margin-top:14px"><button class="cyan big" id="award" disabled>Punktekarte vergeben</button></div><div id="confirm" class="notice" hidden style="margin-top:12px"></div></div>
+<div class="panel" style="margin-top:14px"><div class="row between"><h2>Punktekarten</h2><span class="pill" id="pointsProgress"></span></div><div id="pointCards" class="points"></div></div></section>
+<section id="result" class="screen"><div class="panel"><span class="pill">04 · Themenwertung</span><h1 id="resultTitle"></h1><p id="resultText"></p><div id="roundScores" class="scoregrid"></div><div class="row" style="margin-top:20px"><button class="big" id="continue">Weiter →</button></div></div></section>
+<section id="finish" class="screen"><div class="panel"><span class="pill">05 · Spielende</span><h1>🎉 Soundcheck gewonnen!</h1><h2 id="winner"></h2><div id="finalScores" class="scoregrid"></div><div class="row" style="margin-top:20px"><button onclick="location.reload()">Neue Partie</button></div></div></section>
+<footer>Eigenständiger, nicht offizieller Prototyp. Nicht mit Olémains Games / Denkriesen verbunden. Songtitel und Interpreten dienen zur Spotify-Verlinkung.</footer>
+</main><script>
+const DB={"themes": [{"name": "Am Himmel", "ids": ["0-0", "0-1", "0-2", "0-3", "0-4", "0-5", "0-6"]}, {"name": "Tiere aus aller Welt", "ids": ["1-0", "1-1", "1-2", "1-3", "1-4", "1-5", "1-6"]}, {"name": "Farben", "ids": ["2-0", "2-1", "2-2", "2-3", "2-4", "2-5", "2-6"]}, {"name": "Städte und Orte", "ids": ["3-0", "3-1", "3-2", "3-3", "3-4", "3-5", "3-6"]}, {"name": "Essen und Trinken", "ids": ["4-0", "4-1", "4-2", "4-3", "4-4", "4-5", "4-6"]}, {"name": "Körper und Bewegung", "ids": ["5-0", "5-1", "5-2", "5-3", "5-4", "5-5", "5-6"]}, {"name": "Fantasy und Fabelwesen", "ids": ["6-0", "6-1", "6-2", "6-3", "6-4", "6-5", "6-6"]}], "tracks": [{"id": "0-0", "theme": "Am Himmel", "artist": "Nena", "title": "99 Luftballons", "answer": "Luftballons", "hints": ["Der Titel nennt etwas, das in großer Zahl am Himmel schweben kann.", "Es sind leichte, mit Luft oder Gas gefüllte Gegenstände."]}, {"id": "0-1", "theme": "Am Himmel", "artist": "The Beatles", "title": "Here Comes the Sun", "answer": "Sonne", "hints": ["Im Titel kündigt sich etwas an.", "Es ist unser Stern und bringt Tageslicht."]}, {"id": "0-2", "theme": "Am Himmel", "artist": "Frank Sinatra", "title": "Fly Me to the Moon", "answer": "Mond", "hints": ["Der Titel bittet um eine Reise zu einem Himmelskörper.", "Er umkreist die Erde und ist besonders nachts sichtbar."]}, {"id": "0-3", "theme": "Am Himmel", "artist": "Owl City", "title": "Fireflies", "answer": "Glühwürmchen", "hints": ["Im Titel steckt ein kleines Lebewesen, das leuchten kann.", "Es blinkt in warmen Sommernächten."]}, {"id": "0-4", "theme": "Am Himmel", "artist": "Coldplay", "title": "A Sky Full of Stars", "answer": "Sterne", "hints": ["Der Titel beschreibt einen Himmel voller etwas.", "Diese Himmelskörper funkeln nachts."]}, {"id": "0-5", "theme": "Am Himmel", "artist": "Peter Schilling", "title": "Major Tom (Völlig losgelöst)", "answer": "Weltraum", "hints": ["Der Song erzählt von einem Astronauten.", "Er verlässt die Erde und befindet sich außerhalb unserer Atmosphäre."]}, {"id": "0-6", "theme": "Am Himmel", "artist": "The Weather Girls", "title": "It's Raining Men", "answer": "Männer", "hints": ["Der Titel beschreibt etwas, das vom Himmel fällt.", "In diesem Lied sind es keine Regentropfen, sondern Menschen."]}, {"id": "1-0", "theme": "Tiere aus aller Welt", "artist": "Scorpions", "title": "Wind of Change", "answer": "Skorpion", "hints": ["Achte auf den Namen der Band, nicht auf den Songtitel.", "Die Band ist nach einem Spinnentier mit Scheren und Giftstachel benannt."]}, {"id": "1-1", "theme": "Tiere aus aller Welt", "artist": "Katy Perry", "title": "Roar", "answer": "Löwe", "hints": ["Im Titel hört man ein lautes Brüllen.", "Welches Tier wird oft als König der Tiere bezeichnet?"]}, {"id": "1-2", "theme": "Tiere aus aller Welt", "artist": "The Beatles", "title": "Blackbird", "answer": "Amsel / Vogel", "hints": ["Im Titel steckt ein Tier mit Federn.", "Auf Deutsch ist es ein schwarzer Singvogel."]}, {"id": "1-3", "theme": "Tiere aus aller Welt", "artist": "Elvis Presley", "title": "Hound Dog", "answer": "Hund", "hints": ["Der Titel nennt ein Tier.", "Es ist ein beliebtes Haustier, das bellt."]}, {"id": "1-4", "theme": "Tiere aus aller Welt", "artist": "Survivor", "title": "Eye of the Tiger", "answer": "Tiger", "hints": ["Im Titel steht ein Raubtier.", "Es hat Streifen und gehört zu den Großkatzen."]}, {"id": "1-5", "theme": "Tiere aus aller Welt", "artist": "The Tokens", "title": "The Lion Sleeps Tonight", "answer": "Löwe", "hints": ["Der Titel nennt ein Tier, das schläft.", "Es hat eine Mähne und gilt als König der Tiere."]}, {"id": "1-6", "theme": "Tiere aus aller Welt", "artist": "Warren Zevon", "title": "Werewolves of London", "answer": "Werwolf", "hints": ["Der Titel nennt ein Fabelwesen.", "Der Legende nach verwandelt es sich bei Vollmond vom Menschen in einen Wolf."]}, {"id": "2-0", "theme": "Farben", "artist": "Chris de Burgh", "title": "The Lady in Red", "answer": "Rot", "hints": ["Der Titel beschreibt eine Dame in einer Farbe.", "Es ist die Farbe von Rosen und Stoppschildern."]}, {"id": "2-1", "theme": "Farben", "artist": "The Beatles", "title": "Yellow Submarine", "answer": "Gelb", "hints": ["Der Titel nennt die Farbe eines U-Boots.", "Es ist die Farbe der Sonne und reifer Zitronen."]}, {"id": "2-2", "theme": "Farben", "artist": "Prince", "title": "Purple Rain", "answer": "Lila / Violett", "hints": ["Der Titel verbindet Regen mit einer Farbe.", "Sie liegt zwischen Blau und Rot."]}, {"id": "2-3", "theme": "Farben", "artist": "The Rolling Stones", "title": "Paint It, Black", "answer": "Schwarz", "hints": ["Im Titel wird eine Farbe verlangt.", "Es ist die dunkelste Farbe."]}, {"id": "2-4", "theme": "Farben", "artist": "Eiffel 65", "title": "Blue (Da Ba Dee)", "answer": "Blau", "hints": ["Der Titel nennt eine Farbe auf Englisch.", "Es ist die Farbe eines wolkenlosen Himmels."]}, {"id": "2-5", "theme": "Farben", "artist": "Billy Idol", "title": "White Wedding", "answer": "Weiß", "hints": ["Der Titel nennt eine Farbe.", "Sie ist die Farbe von Schnee und frischem Papier."]}, {"id": "2-6", "theme": "Farben", "artist": "Michael Jackson", "title": "Black or White", "answer": "Schwarz oder Weiß", "hints": ["Der Titel stellt zwei Farben gegenüber.", "Eine ist die dunkelste, die andere die hellste."]}, {"id": "3-0", "theme": "Städte und Orte", "artist": "Frank Sinatra", "title": "New York, New York", "answer": "New York", "hints": ["Der Titel wiederholt den gesuchten Ort.", "Die Stadt wird oft als Big Apple bezeichnet."]}, {"id": "3-1", "theme": "Städte und Orte", "artist": "Murray Head", "title": "One Night in Bangkok", "answer": "Bangkok", "hints": ["Der Titel nennt die Stadt direkt.", "Sie ist die Hauptstadt Thailands."]}, {"id": "3-2", "theme": "Städte und Orte", "artist": "The Clash", "title": "London Calling", "answer": "London", "hints": ["Der Titel ruft eine Stadt auf.", "Sie ist die Hauptstadt des Vereinigten Königreichs."]}, {"id": "3-3", "theme": "Städte und Orte", "artist": "Village People", "title": "San Francisco (You've Got Me)", "answer": "San Francisco", "hints": ["Der Titel nennt eine Stadt in Kalifornien.", "Die Golden Gate Bridge steht dort."]}, {"id": "3-4", "theme": "Städte und Orte", "artist": "Elvis Presley", "title": "Viva Las Vegas", "answer": "Las Vegas", "hints": ["Der Titel feiert eine Stadt.", "Sie ist für Casinos und Shows im US-Bundesstaat Nevada bekannt."]}, {"id": "3-5", "theme": "Städte und Orte", "artist": "Falco", "title": "Vienna Calling", "answer": "Wien", "hints": ["Der Titel nennt eine Stadt auf Englisch.", "Sie ist die Hauptstadt Österreichs."]}, {"id": "3-6", "theme": "Städte und Orte", "artist": "Billy Joel", "title": "Allentown", "answer": "Allentown", "hints": ["Der Titel nennt eine Stadt direkt.", "Sie liegt im US-Bundesstaat Pennsylvania."]}, {"id": "4-0", "theme": "Essen und Trinken", "artist": "Harry Styles", "title": "Watermelon Sugar", "answer": "Wassermelone", "hints": ["Im Titel steckt eine Frucht.", "Sie hat eine grüne Schale und rotes Fruchtfleisch."]}, {"id": "4-1", "theme": "Essen und Trinken", "artist": "The Beatles", "title": "Strawberry Fields Forever", "answer": "Erdbeere", "hints": ["Der Titel nennt eine rote Frucht.", "Sie hat kleine gelbe Nüsschen außen."]}, {"id": "4-2", "theme": "Essen und Trinken", "artist": "The Archies", "title": "Sugar, Sugar", "answer": "Zucker", "hints": ["Der Titel wiederholt eine süße Zutat.", "Man verwendet sie zum Süßen von Tee und Kuchen."]}, {"id": "4-3", "theme": "Essen und Trinken", "artist": "Justin Bieber", "title": "Peaches", "answer": "Pfirsiche", "hints": ["Der Titel nennt eine Frucht im Plural.", "Sie haben meist eine samtige Schale und einen Stein."]}, {"id": "4-4", "theme": "Essen und Trinken", "artist": "Harry Belafonte", "title": "Banana Boat (Day-O)", "answer": "Banane", "hints": ["Der Titel nennt eine tropische Frucht.", "Sie ist gelb, länglich und lässt sich schälen."]}, {"id": "4-5", "theme": "Essen und Trinken", "artist": "Kelis", "title": "Milkshake", "answer": "Milchshake", "hints": ["Der Titel nennt ein Getränk.", "Es wird oft aus Milch und Eis gemixt."]}, {"id": "4-6", "theme": "Essen und Trinken", "artist": "Jimmy Buffett", "title": "Cheeseburger in Paradise", "answer": "Cheeseburger", "hints": ["Der Titel nennt ein Gericht.", "Es ist ein Burger mit Käse."]}, {"id": "5-0", "theme": "Körper und Bewegung", "artist": "The Police", "title": "Every Breath You Take", "answer": "Atemzug", "hints": ["Der Titel nennt etwas, das du ständig machst.", "Es geschieht beim Ein- und Ausatmen und ist lebensnotwendig."]}, {"id": "5-1", "theme": "Körper und Bewegung", "artist": "The Beatles", "title": "I Want to Hold Your Hand", "answer": "Hand", "hints": ["Der Titel nennt ein Körperteil.", "Damit kannst du greifen und jemandem die Hand geben."]}, {"id": "5-2", "theme": "Körper und Bewegung", "artist": "Survivor", "title": "Eye of the Tiger", "answer": "Auge", "hints": ["Der Titel nennt ein Körperteil.", "Damit sehen wir."]}, {"id": "5-3", "theme": "Körper und Bewegung", "artist": "Van Halen", "title": "Jump", "answer": "Springen", "hints": ["Der Titel beschreibt eine Bewegung.", "Dabei verlässt du mit beiden Füßen kurz den Boden."]}, {"id": "5-4", "theme": "Körper und Bewegung", "artist": "Katrina and the Waves", "title": "Walking on Sunshine", "answer": "Gehen", "hints": ["Der Titel beschreibt eine Fortbewegung.", "Dabei setzt du einen Fuß vor den anderen."]}, {"id": "5-5", "theme": "Körper und Bewegung", "artist": "ZZ Top", "title": "Legs", "answer": "Beine", "hints": ["Der Titel nennt ein Körperteil im Plural.", "Damit kannst du stehen und laufen."]}, {"id": "5-6", "theme": "Körper und Bewegung", "artist": "The Beatles", "title": "Twist and Shout", "answer": "Twist", "hints": ["Der Titel nennt eine Tanzbewegung.", "Dabei drehst du deinen Körper rhythmisch."]}, {"id": "6-0", "theme": "Fantasy und Fabelwesen", "artist": "Ramin Djawadi", "title": "Game of Thrones Main Title", "answer": "Drache", "hints": ["Die Musik stammt aus einer Fantasy-Serie mit fantastischen Kreaturen.", "Gesucht ist ein feuerspeiendes Fabelwesen."]}, {"id": "6-1", "theme": "Fantasy und Fabelwesen", "artist": "Michael Jackson", "title": "Thriller", "answer": "Zombie", "hints": ["Das Lied ist für sein Grusel-Musikvideo bekannt.", "Gesucht ist ein wiederauferstandener Untoter."]}, {"id": "6-2", "theme": "Fantasy und Fabelwesen", "artist": "Bobby Pickett", "title": "Monster Mash", "answer": "Monster", "hints": ["Der Titel nennt ein gruseliges Wesen.", "Es ist ein Sammelbegriff für schreckliche Fantasiegestalten."]}, {"id": "6-3", "theme": "Fantasy und Fabelwesen", "artist": "Ray Parker Jr.", "title": "Ghostbusters", "answer": "Geist", "hints": ["Der Titel nennt Wesen, die von Geisterjägern gefangen werden.", "Sie spuken und sind in Geschichten oft durchsichtig."]}, {"id": "6-4", "theme": "Fantasy und Fabelwesen", "artist": "Warren Zevon", "title": "Werewolves of London", "answer": "Werwolf", "hints": ["Der Titel nennt ein Fabelwesen.", "Es verwandelt sich der Legende nach bei Vollmond vom Menschen in einen Wolf."]}, {"id": "6-5", "theme": "Fantasy und Fabelwesen", "artist": "Blue Öyster Cult", "title": "(Don't Fear) The Reaper", "answer": "Sensenmann", "hints": ["Der Titel fordert auf, sich vor jemandem nicht zu fürchten.", "Diese Gestalt wird oft mit einer Sense dargestellt."]}, {"id": "6-6", "theme": "Fantasy und Fabelwesen", "artist": "Peter, Paul and Mary", "title": "Puff, the Magic Dragon", "answer": "Drache", "hints": ["Der Titel nennt ein Fabelwesen.", "Es kann in Geschichten Feuer speien und fliegen."]}, {"id": "bonus", "theme": "Bonus", "artist": "Queen", "title": "Bicycle Race", "answer": "Fahrrad", "hints": ["Der Titel nennt ein Fortbewegungsmittel.", "Es hat zwei Räder und wird mit Pedalen angetrieben."]}]};
+
+// Spotify OAuth 2.0 Authorization Code with PKCE (no Client Secret in this public app).
+const SPOTIFY_CLIENT_ID = "c14d495c09c8449b9885c83f195c7f1b";
+const SPOTIFY_REDIRECT_URI = "https://hellboy4711.github.io/Soundcheck/";
+const SPOTIFY_SCOPES = ["user-read-playback-state","user-modify-playback-state"];
+const SPOTIFY_TOKEN_KEY = "soundcheck_spotify_tokens";
+const SPOTIFY_VERIFIER_KEY = "soundcheck_spotify_verifier";
+const SPOTIFY_STATE_KEY = "soundcheck_spotify_state";
+let spotifyAccessToken = null;
+let spotifyTokenExpiresAt = 0;
+
+function base64Url(bytes){
+  let binary=""; bytes.forEach(b=>binary+=String.fromCharCode(b));
+  return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function randomString(length=64){
+  const bytes=new Uint8Array(length); crypto.getRandomValues(bytes);
+  return base64Url(bytes);
+}
+async function sha256Base64Url(value){
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
+  return base64Url(new Uint8Array(digest));
+}
+function saveSpotifyTokens(data, previousRefreshToken=null){
+  const tokens={
+    access_token:data.access_token,
+    refresh_token:data.refresh_token || previousRefreshToken,
+    expires_at:Date.now()+(data.expires_in*1000)
+  };
+  localStorage.setItem(SPOTIFY_TOKEN_KEY,JSON.stringify(tokens));
+  spotifyAccessToken=tokens.access_token; spotifyTokenExpiresAt=tokens.expires_at;
+}
+function clearSpotifyTokens(){
+  localStorage.removeItem(SPOTIFY_TOKEN_KEY);
+  localStorage.removeItem(SPOTIFY_VERIFIER_KEY);
+  localStorage.removeItem(SPOTIFY_STATE_KEY);
+  spotifyAccessToken=null; spotifyTokenExpiresAt=0;
+  updateSpotifyStatus();
+}
+async function spotifyConnect(){
+  const verifier=randomString(64), state=randomString(24);
+  localStorage.setItem(SPOTIFY_VERIFIER_KEY,verifier);
+  localStorage.setItem(SPOTIFY_STATE_KEY,state);
+  const challenge=await sha256Base64Url(verifier);
+  const params=new URLSearchParams({
+    client_id:SPOTIFY_CLIENT_ID,
+    response_type:"code",
+    redirect_uri:SPOTIFY_REDIRECT_URI,
+    code_challenge_method:"S256",
+    code_challenge:challenge,
+    state,
+    scope:SPOTIFY_SCOPES.join(" ")
+  });
+  location.href="https://accounts.spotify.com/authorize?"+params.toString();
+}
+async function spotifyTokenRequest(body){
+  const response=await fetch("https://accounts.spotify.com/api/token",{
+    method:"POST",
+    headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:new URLSearchParams(body)
+  });
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error_description || data.error || "Spotify-Anmeldung fehlgeschlagen.");
+  return data;
+}
+async function handleSpotifyCallback(){
+  const params=new URLSearchParams(location.search);
+  const code=params.get("code"), state=params.get("state"), error=params.get("error");
+  if(!code && !error) return;
+  const expectedState=localStorage.getItem(SPOTIFY_STATE_KEY);
+  const verifier=localStorage.getItem(SPOTIFY_VERIFIER_KEY);
+  history.replaceState({},document.title,location.pathname);
+  if(error) throw new Error("Spotify hat die Anmeldung abgebrochen: "+error);
+  if(!state || state!==expectedState || !verifier) throw new Error("Spotify-Anmeldung konnte aus Sicherheitsgründen nicht bestätigt werden. Bitte erneut verbinden.");
+  const data=await spotifyTokenRequest({
+    client_id:SPOTIFY_CLIENT_ID,
+    grant_type:"authorization_code",
+    code,
+    redirect_uri:SPOTIFY_REDIRECT_URI,
+    code_verifier:verifier
+  });
+  localStorage.removeItem(SPOTIFY_VERIFIER_KEY);
+  localStorage.removeItem(SPOTIFY_STATE_KEY);
+  saveSpotifyTokens(data);
+}
+async function getSpotifyToken(){
+  if(spotifyAccessToken && Date.now()<spotifyTokenExpiresAt-60000) return spotifyAccessToken;
+  const saved=JSON.parse(localStorage.getItem(SPOTIFY_TOKEN_KEY)||"null");
+  if(!saved) throw new Error("Bitte verbinde zuerst dein Spotify-Konto.");
+  if(saved.expires_at>Date.now()+60000){
+    spotifyAccessToken=saved.access_token; spotifyTokenExpiresAt=saved.expires_at;
+    return spotifyAccessToken;
+  }
+  if(!saved.refresh_token) throw new Error("Spotify-Anmeldung abgelaufen. Bitte erneut verbinden.");
+  const data=await spotifyTokenRequest({
+    client_id:SPOTIFY_CLIENT_ID,
+    grant_type:"refresh_token",
+    refresh_token:saved.refresh_token
+  });
+  saveSpotifyTokens(data,saved.refresh_token);
+  return spotifyAccessToken;
+}
+function updateSpotifyStatus(message){
+  const saved=localStorage.getItem(SPOTIFY_TOKEN_KEY);
+  const status=$("spotifyStatus"), connect=$("spotifyConnect"), disconnect=$("spotifyDisconnect");
+  if(status) status.textContent=message || (saved ? "Spotify ist verbunden." : "Noch nicht verbunden");
+  if(connect) connect.textContent=saved ? "Spotify erneut verbinden" : "Mit Spotify verbinden";
+  if(disconnect) disconnect.style.display=saved ? "inline-flex" : "none";
+}
+async function spotifyApi(path,options={}){
+  const token=await getSpotifyToken();
+  const response=await fetch("https://api.spotify.com/v1"+path,{
+    ...options,
+    headers:{Authorization:"Bearer "+token,"Content-Type":"application/json",...(options.headers||{})}
+  });
+  if(response.status===204) return null;
+  if(!response.ok){
+    let detail="Spotify-Fehler ("+response.status+").";
+    try{const data=await response.json();detail=data.error?.message||detail}catch(e){}
+    if(response.status===401){clearSpotifyTokens();detail="Spotify-Anmeldung abgelaufen. Bitte erneut verbinden."}
+    if(response.status===404) detail="Kein aktives Spotify-Wiedergabegerät gefunden. Öffne Spotify auf diesem Smartphone und starte dort kurz einen Song. Kehre dann zu Soundcheck zurück.";
+    if(response.status===403) detail="Spotify hat die Wiedergabe nicht erlaubt. Prüfe Premium, die App-Berechtigungen und ob ein aktives Gerät verfügbar ist.";
+    throw new Error(detail);
+  }
+  return response.json();
+}
+async function spotifyPlayCurrentTrack(){
+  const s=currentTracks[trackIndex];
+  if(!s) return;
+  const button=$("spotify");
+  button.disabled=true; button.textContent="Suche Song bei Spotify …";
+  try{
+    const q=encodeURIComponent(`track:"${s.title}" artist:"${s.artist}"`);
+    const result=await spotifyApi(`/search?q=${q}&type=track&limit=5`);
+    const tracks=result?.tracks?.items||[];
+    const normalized=x=>x.toLowerCase().replace(/[^a-z0-9äöüß]/g,"");
+    const exact=tracks.find(t=>normalized(t.name)===normalized(s.title) &&
+      t.artists?.some(a=>normalized(a.name)===normalized(s.artist)));
+    const chosen=exact||tracks[0];
+    if(!chosen) throw new Error("Der Titel wurde bei Spotify nicht gefunden. Nutze bitte die manuelle Suche.");
+    await spotifyApi("/me/player/play",{method:"PUT",body:JSON.stringify({uris:[chosen.uri]})});
+    button.textContent="▶ Song läuft";
+    $("spotifyFallback").style.display="none";
+    $("songStarted").disabled=true;
+    $("topicLabel").textContent="Thema: "+currentTopic.name;
+    $("nextHint").disabled=false; $("reveal").disabled=false;
+  }catch(err){
+    alert(err.message);
+    button.textContent="▶ Erneut versuchen";
+    $("spotifyFallback").style.display="inline-flex";
+  }finally{button.disabled=false}
+}
+
+let players=[],teams=[],mode='teams',djCanPlay=false,dj=0,usedTopics=[],currentTopic=null,currentTracks=[],trackIndex=0,usedPoints=[],roundAwards=[],selectedAward=null,confirmingDJ=false;
+const $=id=>document.getElementById(id);
+for(let n=3;n<=16;n++)$('count').add(new Option(n,n,n===4,n===4));
+function makeInputs(){let n=+$('count').value;$('players').innerHTML='';for(let i=0;i<n;i++){let d=document.createElement('div');d.innerHTML=`<label>Person ${i+1}</label><input id="p${i}" value="Spieler ${i+1}">`+($('mode').value==='teams'?`<label>Team</label><select id="t${i}"><option value="0">Team A</option><option value="1" ${i%2?'selected':''}>Team B</option><option value="2">Team C</option><option value="3">Team D</option></select>`:'');$('players').append(d)}}
+$('count').onchange=makeInputs;$('mode').onchange=makeInputs;makeInputs();
+function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active')}
+function teamOf(i){return teams.find(t=>t.id===players[i].team)}
+$('start').onclick=()=>{mode=$('mode').value;djCanPlay=$('djplay').value==='yes';players=[];for(let i=0;i<+$('count').value;i++)players.push({name:$('p'+i).value.trim()||`Spieler ${i+1}`,team:mode==='solo'?i:+$('t'+i).value});let ids=[...new Set(players.map(p=>p.team))];teams=ids.map(id=>({id,name:mode==='solo'?players.find(p=>p.team===id).name:['Team A','Team B','Team C','Team D'][id],topics:0}));if(mode==='teams'&&teams.length<2){alert('Bitte mindestens zwei Teams auswählen.');return}dj=0;usedTopics=[];show('topics');renderTopics()};
+
+$("spotifyConnect").onclick=()=>spotifyConnect().catch(e=>alert(e.message));
+$("spotifyDisconnect").onclick=()=>{clearSpotifyTokens();alert("Spotify wurde von Soundcheck getrennt.")};
+$("spotify").onclick=()=>spotifyPlayCurrentTrack();
+(async()=>{
+  try{await handleSpotifyCallback();updateSpotifyStatus("Spotify erfolgreich verbunden.");}
+  catch(e){alert(e.message);updateSpotifyStatus();}
+  if(localStorage.getItem(SPOTIFY_TOKEN_KEY)) updateSpotifyStatus();
+})();
+
+$('restart').onclick=()=>location.reload();
+function renderTopics(){if(usedTopics.length===DB.themes.length){finish();return}let remaining=DB.themes.filter(t=>!usedTopics.includes(t.name));$('overall').innerHTML=teams.map(t=>`<div class="score"><small>${t.name}</small><strong>${t.topics} Themenkarten</strong></div>`).join('');$('topicHelp').textContent=usedTopics.length?'Das nächste Thema wird verdeckt gezogen.':'Das erste Thema wird verdeckt gezogen. Niemand kennt es vor dem Songstart.';$('drawTopic').disabled=remaining.length===0;$('drawTopic').onclick=()=>{let pool=DB.themes.filter(t=>!usedTopics.includes(t.name));let picked=pool[Math.floor(Math.random()*pool.length)];beginTopic(picked.name)}}
+function beginTopic(name){currentTopic=DB.themes.find(t=>t.name===name);currentTracks=currentTopic.ids.map(id=>DB.tracks.find(x=>x.id===id));trackIndex=0;usedPoints=[];roundAwards=[];startTrack();show('round')}
+function startTrack(){if(trackIndex>=7){endTopic();return}let s=currentTracks[trackIndex];selectedAward=null;confirmingDJ=false;$('topicLabel').textContent='Thema: noch geheim';$('djLabel').textContent='DJ: '+players[dj].name;$('roundCounter').textContent=`Song ${trackIndex+1} von 7 · Karte ${trackIndex+1}`;$('songLabel').textContent=s.title;$('artistLabel').textContent=s.artist;$('spotify').disabled=false;$('spotify').textContent='▶ Song auf Spotify starten';$('spotifyFallback').href='https://open.spotify.com/search/'+encodeURIComponent(s.artist+' '+s.title);$('spotifyFallback').style.display='none';$('hints').innerHTML='';$('answerText').textContent=s.answer;$('answerBox').hidden=true;$('reveal').disabled=true;$('noAnswer').disabled=false;$('nextHint').disabled=true;$('songStarted').disabled=false;$('award').disabled=true;$('awardSelect').innerHTML=players.map((p,i)=>`<button class="secondary" data-i="${i}">${p.name}<br><small>${teamOf(i).name}</small></button>`).join('');$('awardSelect').querySelectorAll('button').forEach(b=>b.onclick=()=>selectWinner(+b.dataset.i));if(!djCanPlay)$('awardSelect').querySelector(`[data-i="${dj}"]`).disabled=true;$('awardHelp').textContent=djCanPlay?'Der DJ darf mitraten. Wird der DJ ausgewählt, muss eine andere Person den Treffer bestätigen.':'Der DJ darf nicht mitraten.';$('confirm').hidden=true;renderPoints()}
+function selectWinner(i){selectedAward=i;$('award').disabled=false;$('awardSelect').querySelectorAll('button').forEach(b=>b.style.outline=(+b.dataset.i===i?'3px solid var(--cyan)':''));if(djCanPlay&&i===dj){$('confirm').hidden=false;$('confirm').textContent='DJ hat selbst geantwortet: Eine andere Person muss den Treffer bestätigen. Drücke „Punktekarte vergeben“, wenn die Antwort stimmt.'}else $('confirm').hidden=true}
+$('songStarted').onclick=()=>{$('topicLabel').textContent='Thema: '+currentTopic.name;$('songStarted').disabled=true;$('nextHint').disabled=false;$('reveal').disabled=false};
+$('nextHint').onclick=()=>{if($('songStarted').disabled===false)return;let s=currentTracks[trackIndex],box=$('hints');let n=box.children.length;if(n<s.hints.length){let d=document.createElement('div');d.className='hint';d.textContent=`Hinweis ${n+1}: ${s.hints[n]}`;box.append(d)}if(box.children.length>=s.hints.length)$('nextHint').disabled=true};
+$('reveal').onclick=()=>{$('answerBox').hidden=false;$('reveal').disabled=true};
+$('award').onclick=()=>{if(selectedAward===null)return;if(djCanPlay&&selectedAward===dj){let ok=confirm('Hat eine andere Person den Treffer des DJs bestätigt?');if(!ok)return}let card=trackIndex+1;roundAwards.push({team:teamOf(selectedAward).id,card,player:selectedAward});usedPoints.push(card);dj=selectedAward;trackIndex++;startTrack()};
+$('noAnswer').onclick=()=>{usedPoints.push(trackIndex+1);let choice=prompt('Niemand wusste die Antwort. Wer wird nächster DJ? Gib die Personennummer ein (1–'+players.length+').',String(dj+1));let n=Number(choice);if(Number.isInteger(n)&&n>=1&&n<=players.length)dj=n-1;trackIndex++;startTrack()};
+function renderPoints(){$('pointCards').innerHTML=Array.from({length:7},(_,i)=>i+1).map(n=>`<div class="point ${usedPoints.includes(n)?'used':''}">${n}</div>`).join('');$('pointsProgress').textContent=`${trackIndex+1}/7 Songs`}
+function endTopic(){let standings=teams.map(t=>{let cards=roundAwards.filter(a=>a.team===t.id).map(a=>a.card);return{team:t,count:cards.length,highest:Math.max(0,...cards)}}).sort((a,b)=>b.count-a.count||b.highest-a.highest);let tied=standings.length>1&&standings[0].count===standings[1].count&&standings[0].highest===standings[1].highest;let winner=standings[0],loser=standings[1];if(!tied){winner.team.topics++;usedTopics.push(currentTopic.name)}$('resultTitle').textContent=tied?'Gleichstand – Stichentscheid nötig':'Thema gewonnen: '+winner.team.name;$('resultText').textContent=tied?'Auch die höchste Punktekarte ist gleich. Die Anleitung beschreibt hierfür keinen weiteren Stichentscheid. Ihr könnt die Themenkarte erneut ausspielen oder per Hausregel entscheiden.':`${winner.team.name} gewinnt „${currentTopic.name}“ mit ${winner.count} Punktekarten. ${loser?loser.team.name+' wählt das nächste Thema.':''}`;$('roundScores').innerHTML=standings.map(x=>`<div class="score"><small>${x.team.name}</small><strong>${x.count} Karten</strong><small>Höchste Karte: ${x.highest||'–'}</small></div>`).join('');$('continue').onclick=()=>{if(!tied&&winner.team.topics>=3){finish();return}dj=loser?players.findIndex(p=>p.team===loser.team.id):dj;show('topics');renderTopics()};show('result')}
+function finish(){let best=[...teams].sort((a,b)=>b.topics-a.topics)[0];$('winner').textContent=best?best.name:'Kein Sieger';$('finalScores').innerHTML=teams.map(t=>`<div class="score"><small>${t.name}</small><strong>${t.topics} Themenkarten</strong></div>`).join('');show('finish')}
+</script></body></html>
