@@ -139,7 +139,7 @@ async function spotifyApi(path,options={}){
     let detail="Spotify-Fehler ("+response.status+").";
     try{const data=await response.json();detail=data.error?.message||detail}catch(e){}
     if(response.status===401){clearSpotifyTokens();detail="Spotify-Anmeldung abgelaufen. Bitte erneut verbinden."}
-    if(response.status===404) detail="Kein aktives Spotify-Wiedergabegerät gefunden. Öffne Spotify auf diesem Smartphone und starte dort kurz einen Song. Kehre dann zu Soundcheck zurück.";
+    if(response.status===404) detail="Spotify meldet momentan kein verfügbares Wiedergabegerät. Öffne Spotify auf deinem Smartphone, starte dort kurz Musik und lasse die App geöffnet. Prüfe anschließend erneut.";
     if(response.status===403) detail="Spotify hat die Wiedergabe nicht erlaubt. Prüfe Premium, die App-Berechtigungen und ob ein aktives Gerät verfügbar ist.";
     throw new Error(detail);
   }
@@ -159,7 +159,23 @@ async function spotifyPlayCurrentTrack(){
       t.artists?.some(a=>normalized(a.name)===normalized(s.artist)));
     const chosen=exact||tracks[0];
     if(!chosen) throw new Error("Der Titel wurde bei Spotify nicht gefunden. Nutze bitte die manuelle Suche.");
-    await spotifyApi("/me/player/play",{method:"PUT",body:JSON.stringify({uris:[chosen.uri]})});
+    // Discover Spotify Connect devices. Merely having Spotify open is not always enough:
+    // Spotify needs to expose a controllable device to the Web API.
+    const deviceData=await spotifyApi("/me/player/devices");
+    const devices=(deviceData?.devices||[]).filter(d=>d.id && !d.is_restricted);
+    if(!devices.length){
+      throw new Error("Spotify ist angemeldet, aber meldet gerade kein steuerbares Wiedergabegerät. Öffne Spotify auf deinem Smartphone, starte dort kurz einen Song und lasse Spotify im Hintergrund geöffnet. Kehre dann zu Soundcheck zurück und versuche es erneut.");
+    }
+    const device=devices.find(d=>d.is_active) ||
+      devices.find(d=>d.type==="smartphone") ||
+      devices[0];
+    if(!device.is_active){
+      await spotifyApi("/me/player",{method:"PUT",body:JSON.stringify({device_ids:[device.id],play:false})});
+      await new Promise(resolve=>setTimeout(resolve,900));
+    }
+    await spotifyApi("/me/player/play?device_id="+encodeURIComponent(device.id),{
+      method:"PUT",body:JSON.stringify({uris:[chosen.uri]})
+    });
     button.textContent="▶ Song läuft";
     $("spotifyFallback").style.display="none";
     $("songStarted").disabled=true;
@@ -213,7 +229,7 @@ $('abortResult').onclick=returnToSetup;
 $('restartFinish').onclick=()=>{show('setup')};
 function renderTopics(){if(usedTopics.length===DB.themes.length){finish();return}let remaining=DB.themes.filter(t=>!usedTopics.includes(t.name));$('overall').innerHTML=teams.map(t=>`<div class="score"><small>${t.name}</small><strong>${t.topics} Themenkarten</strong></div>`).join('');$('topicHelp').textContent=usedTopics.length?'Das nächste Thema wird verdeckt gezogen.':'Das erste Thema wird verdeckt gezogen. Niemand kennt es vor dem Songstart.';$('drawTopic').disabled=remaining.length===0;$('drawTopic').onclick=()=>{let pool=DB.themes.filter(t=>!usedTopics.includes(t.name));let picked=pool[Math.floor(Math.random()*pool.length)];beginTopic(picked.name)}}
 function beginTopic(name){currentTopic=DB.themes.find(t=>t.name===name);currentTracks=currentTopic.ids.map(id=>DB.tracks.find(x=>x.id===id));trackIndex=0;usedPoints=[];roundAwards=[];startTrack();show('round')}
-function startTrack(){if(trackIndex>=7){endTopic();return}let s=currentTracks[trackIndex];selectedAward=null;confirmingDJ=false;$('topicLabel').textContent='Thema: noch geheim';$('djLabel').textContent='DJ: '+players[dj].name;$('roundCounter').textContent=`Song ${trackIndex+1} von 7 · Karte ${trackIndex+1}`;$('spotify').disabled=false;$('spotify').textContent='▶ Song auf Spotify starten';$('spotifyFallback').href='https://open.spotify.com/search/'+encodeURIComponent(s.artist+' '+s.title);$('spotifyFallback').style.display='none';$('hints').innerHTML='';$('answerText').textContent=s.answer;$('answerBox').hidden=true;$('reveal').disabled=true;$('noAnswer').disabled=false;$('nextHint').disabled=true;$('songStarted').disabled=false;$('award').disabled=true;$('awardSelect').innerHTML=players.map((p,i)=>`<button class="secondary" data-i="${i}">${p.name}<br><small>${teamOf(i).name}</small></button>`).join('');$('awardSelect').querySelectorAll('button').forEach(b=>b.onclick=()=>selectWinner(+b.dataset.i));if(!djCanPlay)$('awardSelect').querySelector(`[data-i="${dj}"]`).disabled=true;$('awardHelp').textContent=djCanPlay?'Der DJ darf mitraten. Wird der DJ ausgewählt, muss eine andere Person den Treffer bestätigen.':'Der DJ darf nicht mitraten.';$('confirm').hidden=true;renderPoints()}
+function startTrack(){if(trackIndex>=7){endTopic();return}let s=currentTracks[trackIndex];selectedAward=null;confirmingDJ=false;$('topicLabel').textContent='Thema: noch geheim';$('djLabel').textContent='DJ: '+players[dj].name;$('roundCounter').textContent=`Song ${trackIndex+1} von 7 · Karte ${trackIndex+1}`;$('spotify').disabled=false;$('spotify').textContent='▶ Song auf Spotify starten';$('spotifyFallback').href='https://open.spotify.com/search/'+encodeURIComponent(s.artist+' '+s.title);$('spotifyFallback').style.display='none';$('hints').innerHTML='';$('answerText').textContent=s.answer;$('answerBox').hidden=true;$('reveal').disabled=true;$('noAnswer').disabled=false;$('nextHint').disabled=true;$('songStarted').disabled=false;$('award').disabled=true;$('awardSelect').innerHTML=players.map((p,i)=>`<button class="secondary" data-i="${i}">${p.name}${mode==='teams'?`<br><small>${teamOf(i).name}</small>`:''}</button>`).join('');$('awardSelect').querySelectorAll('button').forEach(b=>b.onclick=()=>selectWinner(+b.dataset.i));if(!djCanPlay)$('awardSelect').querySelector(`[data-i="${dj}"]`).disabled=true;$('awardHelp').textContent=djCanPlay?'Der DJ darf mitraten. Wird der DJ ausgewählt, muss eine andere Person den Treffer bestätigen.':'Der DJ darf nicht mitraten.';$('confirm').hidden=true;renderPoints()}
 function selectWinner(i){selectedAward=i;$('award').disabled=false;$('awardSelect').querySelectorAll('button').forEach(b=>b.style.outline=(+b.dataset.i===i?'3px solid var(--cyan)':''));if(djCanPlay&&i===dj){$('confirm').hidden=false;$('confirm').textContent='DJ hat selbst geantwortet: Eine andere Person muss den Treffer bestätigen. Drücke „Punktekarte vergeben“, wenn die Antwort stimmt.'}else $('confirm').hidden=true}
 $('songStarted').onclick=()=>{$('topicLabel').textContent='Thema: '+currentTopic.name;$('songStarted').disabled=true;$('nextHint').disabled=false;$('reveal').disabled=false};
 $('nextHint').onclick=()=>{if($('songStarted').disabled===false)return;let s=currentTracks[trackIndex],box=$('hints');let n=box.children.length;if(n<s.hints.length){let d=document.createElement('div');d.className='hint';d.textContent=`Hinweis ${n+1}: ${s.hints[n]}`;box.append(d)}if(box.children.length>=s.hints.length)$('nextHint').disabled=true};
@@ -226,12 +242,17 @@ function renderPoints(){
   renderLiveScores();
 }
 function renderLiveScores(){
+  if(mode==='solo'){
+    $('liveScores').innerHTML='';
+    $('playerScores').innerHTML=players.map((p,i)=>{
+      const won=roundAwards.filter(a=>a.player===i).length;
+      return `<div class="score"><small>${p.name}</small><strong>${won} ${won===1?'Punktekarte':'Punktekarten'}</strong></div>`;
+    }).join('');
+    return;
+  }
   const counts=teams.map(t=>({team:t,cards:roundAwards.filter(a=>a.team===t.id).length,topics:t.topics}));
   $('liveScores').innerHTML=counts.map(x=>`<div class="score"><small>${x.team.name}</small><strong>${x.cards} Punktekarten</strong><small>${x.topics} Themenkarten insgesamt</small></div>`).join('');
-  $('playerScores').innerHTML=players.map((p,i)=>{
-    const won=roundAwards.filter(a=>a.player===i).length;
-    return `<div class="score"><small>${p.name} · ${teamOf(i).name}</small><strong>${won} ${won===1?'Karte':'Karten'}</strong></div>`;
-  }).join('');
+  $('playerScores').innerHTML='';
 }
 function endTopic(){let standings=teams.map(t=>{let cards=roundAwards.filter(a=>a.team===t.id).map(a=>a.card);return{team:t,count:cards.length,highest:Math.max(0,...cards)}}).sort((a,b)=>b.count-a.count||b.highest-a.highest);let tied=standings.length>1&&standings[0].count===standings[1].count&&standings[0].highest===standings[1].highest;let winner=standings[0],loser=standings[1];if(!tied){winner.team.topics++;usedTopics.push(currentTopic.name)}$('resultTitle').textContent=tied?'Gleichstand – Stichentscheid nötig':'Thema gewonnen: '+winner.team.name;$('resultText').textContent=tied?'Auch die höchste Punktekarte ist gleich. Die Anleitung beschreibt hierfür keinen weiteren Stichentscheid. Ihr könnt die Themenkarte erneut ausspielen oder per Hausregel entscheiden.':`${winner.team.name} gewinnt „${currentTopic.name}“ mit ${winner.count} Punktekarten. ${loser?loser.team.name+' wählt das nächste Thema.':''}`;$('roundScores').innerHTML=standings.map(x=>`<div class="score"><small>${x.team.name}</small><strong>${x.count} Karten</strong><small>Höchste Karte: ${x.highest||'–'}</small></div>`).join('');$('continue').onclick=()=>{if(!tied&&winner.team.topics>=3){finish();return}dj=loser?players.findIndex(p=>p.team===loser.team.id):dj;show('topics');renderTopics()};show('result')}
 function finish(){let best=[...teams].sort((a,b)=>b.topics-a.topics)[0];$('winner').textContent=best?best.name:'Kein Sieger';$('finalScores').innerHTML=teams.map(t=>`<div class="score"><small>${t.name}</small><strong>${t.topics} Themenkarten</strong></div>`).join('');show('finish')}
